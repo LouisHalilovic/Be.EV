@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Be.EV Automation Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a proposal Richard reads, forwards and decides on
+   IDEA the engagement as a control-room board: one timeline, gates as signals, readouts for success
+   PICTURE 18-week phase ribbon with four gates; then Gantt, lifecycle map, data-flow diagram, KPI tiles
+   COLOUR steel panels, black ink, white, Be.EV green #00C65E for headers, gates, pilots and key figures
+   TYPE Inter Tight 600 + Inter
+   LAYOUT laptop: title band over a full-width ribbon, sections as full-width bands; phone: stacked, nav collapses to a menu */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4b545c,#a6afb7);--steel:light-dark(#d5dbe0,#272c31);--steel2:light-dark(#eef1f3,#1e2226);--line:light-dark(#b8c0c7,#3b4249);--red:light-dark(#008f47,#00C65E);--acc:#00C65E;--onink:light-dark(#00C65E,#007a3c);--inv:light-dark(#ffffff,#16191c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h2{color:var(--red)}
+h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(26px,3vw,36px)}
+h3{font-size:18px;line-height:1.25}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band.alt{background:var(--steel2)}
+.lead{font-size:17px;color:var(--mute);max-width:70ch;margin:12px 0 28px}
+.note{font-size:14px;color:var(--mute);margin-top:14px;max-width:80ch}
+.scroll{overflow-x:auto}
+/* navigation */
+.nav{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;height:56px;padding:0 max(5vw,16px);position:relative}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px 'Inter Tight',sans-serif;white-space:nowrap}
+.brand img{height:36px;width:36px;display:block;border-radius:4px}
+.nav ul{display:flex;gap:2px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav a{display:block;padding:8px 10px;border-radius:6px;color:var(--mute);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:#0d0f11;background:var(--acc);font-weight:600}
+.nav a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mbtn{display:none;margin-left:auto;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+@media(max-width:1080px){.mbtn{display:inline-flex;align-items:center;gap:8px}.nav ul{display:none;position:absolute;top:56px;left:0;right:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 14px;margin:0}.nav.open ul{display:flex}.nav a{padding:12px 10px;font-size:16px}}
+/* hero */
+.hero{background:var(--steel);padding-block:clamp(32px,5vw,64px) clamp(28px,4vw,48px)}
+.hero .meta{font-size:14px;color:var(--mute);margin-top:14px}
+.hero .lead{color:var(--ink);opacity:.85;margin-bottom:34px}
+.rib{position:relative;padding-top:30px}
+.rtrack{position:relative;height:84px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;padding:0 12px;border-right:2px solid var(--bg);overflow:hidden;white-space:nowrap}
+.seg b{font:600 15px 'Inter Tight',sans-serif;overflow:hidden;text-overflow:ellipsis}
+.seg span{font-size:13px;opacity:.8}
+.seg.build{background:var(--ink);color:var(--inv)}
+.seg.obs{background:color-mix(in srgb,var(--ink) 62%,var(--steel));color:var(--inv)}
+.seg.read{background:repeating-linear-gradient(135deg,var(--steel2) 0 6px,var(--bg) 6px 12px);color:var(--ink)}
+.gate{position:absolute;top:0;width:0}
+.gate i{position:absolute;left:-11px;top:-2px;width:22px;height:22px;background:var(--acc);transform:rotate(45deg);border:2px solid var(--steel)}
+.gate em{position:absolute;left:-14px;top:-30px;width:28px;text-align:center;font:600 13px 'Inter Tight',sans-serif;font-style:normal;color:var(--red)}
+.gate::after{content:"";position:absolute;left:-1px;top:22px;height:92px;border-left:2px solid var(--acc)}
+.wks{position:relative;height:22px;margin-top:6px;font-size:13px;color:var(--mute)}
+.wks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.glist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.glist div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px}
+.glist b{display:block;color:var(--red);font:600 14px 'Inter Tight',sans-serif}
+@media(max-width:720px){.glist{grid-template-columns:repeat(2,minmax(0,1fr))}.seg span{display:none}.seg{padding:0 6px}.seg b{font-size:13px}}
+/* objectives */
+.obj{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card .n{font:700 34px/1 'Inter Tight',sans-serif;color:var(--red)}
+.card ul{margin:0;padding-left:18px;font-size:15px;display:grid;gap:6px}
+.card .kp{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.card .kp b{color:var(--ink);font-weight:600}
+@media(max-width:1000px){.obj{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.obj{grid-template-columns:minmax(0,1fr)}}
+/* lifecycle map */
+.life{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.stg{background:var(--ink);color:var(--inv);border-radius:8px;padding:12px 14px;position:relative}
+.stg b{display:block;font:600 16px 'Inter Tight',sans-serif}
+.stg span{font-size:13px;opacity:.8}
+.col{display:flex;flex-direction:column;gap:10px}
+.j{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);font-size:14px}
+.j b{display:flex;gap:8px;align-items:baseline;font-weight:600;font-size:15px}
+.j b i{font-style:normal;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--steel);font-size:13px}
+.j.p{border:2px solid var(--acc)}
+.j.p b i{background:var(--acc);color:#0d0f11}
+.j p{color:var(--mute);margin-top:4px}
+.cross{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px;border-radius:10px;background:var(--steel2);border:1px dashed var(--line)}
+.cross>h3{grid-column:1/-1;font-size:15px}
+.leg{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin:16px 0 0}
+.leg span{display:inline-flex;align-items:center;gap:8px}
+.leg i{width:18px;height:14px;border-radius:3px;border:2px solid var(--acc)}
+.leg i.s{border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:32px}
+.two ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+@media(max-width:900px){.life{grid-template-columns:minmax(0,1fr)}.cross{grid-template-columns:repeat(2,minmax(0,1fr))}.stg::after{display:none}}
+@media(min-width:901px){.stg::after{content:"";position:absolute;right:-12px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:7px solid var(--ink);z-index:2}.col:last-of-type .stg::after{display:none}}
+@media(max-width:600px){.two,.cross{grid-template-columns:minmax(0,1fr)}}
+/* gantt */
+.gantt{display:grid;grid-template-columns:220px minmax(0,1fr);min-width:720px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.gl div,.gt .row{height:50px;display:flex;flex-direction:column;justify-content:center}
+.gl .hd,.gt .hd{height:40px}
+.gl b{font-size:15px;font-weight:600;line-height:1.2}
+.gl span{font-size:13px;color:var(--mute)}
+.gt{position:relative}
+.gt .hd{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));align-items:end;font-size:13px;color:var(--mute);text-align:center;padding-bottom:6px}
+.gt .hd span.o{opacity:.5}
+.gt .row{position:relative;border-top:1px solid var(--steel)}
+.bar{position:absolute;top:13px;height:24px;border-radius:5px;background:var(--ink)}
+.bar.r{background:var(--acc)}
+.bar.o{background:color-mix(in srgb,var(--ink) 55%,var(--steel))}
+.bar.h{background:repeating-linear-gradient(135deg,var(--steel) 0 6px,var(--bg) 6px 12px);border:1px solid var(--line)}
+.dot{position:absolute;top:17px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.gline{position:absolute;top:26px;bottom:0;border-left:2px dashed var(--acc)}
+.gline i{position:absolute;left:-9px;top:-10px;width:16px;height:16px;background:var(--acc);transform:rotate(45deg)}
+.gline em{position:absolute;left:8px;top:-14px;font:600 13px 'Inter Tight',sans-serif;font-style:normal;color:var(--red);white-space:nowrap;background:var(--bg);padding:0 3px}
+.ph4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.phc{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.phc .w{font-size:13px;color:var(--mute)}
+.phc ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:4px}
+.phc .gt2{margin-top:auto;border-top:2px solid var(--acc);padding-top:10px;font-size:14px}
+.phc .gt2 b{color:var(--red);font-family:'Inter Tight',sans-serif}
+@media(max-width:1000px){.ph4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ph4{grid-template-columns:minmax(0,1fr)}}
+/* roles */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 210px minmax(0,1fr);gap:18px;align-items:stretch}
+.side{border-radius:12px;padding:22px}
+.side.me{background:var(--ink);color:var(--inv)}
+.side.be{background:var(--bg);border:1px solid var(--line)}
+.side h3{font-size:22px;margin-bottom:4px}
+.side .sub{font-size:14px;opacity:.75;margin-bottom:14px}
+.side ul{margin:0;padding-left:18px;display:grid;gap:7px;font-size:15px}
+.people{margin-top:18px;display:grid;gap:10px}
+.people div{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.people b{display:block;font-size:15px}
+.xch{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.xch div{font-size:14px;padding:10px 12px;border-radius:8px;background:var(--steel2);border:1px solid var(--line);text-align:center}
+.xch .r{margin-right:18px}
+.xch .l{margin-left:18px}
+.access{margin-top:20px;padding:14px 18px;border-radius:10px;background:var(--steel2);border:1px solid var(--line);font-size:15px}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.xch{flex-direction:row;flex-wrap:wrap}.xch div{flex:1 1 40%;margin:0}}
+/* data layer */
+figure{margin:0}
+.diag{min-width:760px}
+.diag svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:80ch}
+/* success + scorecard */
+.legm{display:flex;flex-wrap:wrap;gap:10px;margin:-10px 0 22px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--steel);color:var(--ink);white-space:nowrap}
+.tag.ho{background:none;border:1.5px solid var(--acc);color:var(--red)}
+.tag.pl{background:none;border:1.5px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tile{border:2px solid var(--ink);border-radius:12px;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.tile .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.tile .tg{font:700 clamp(24px,2.6vw,30px)/1.05 'Inter Tight',sans-serif;color:var(--red)}
+.tile .ts{font-size:14px;color:var(--mute);margin-top:-6px}
+.tile dl{margin:0;display:grid;gap:8px;font-size:14px}
+.tile dt{font-weight:600;font-size:13px;color:var(--mute)}
+.tile dd{margin:0}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.layer h3{font-size:16px;padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:12px}
+.layer h3 span{font:400 13px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.k{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;background:var(--bg)}
+.k.hl{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.k b{display:block;font-size:15px;line-height:1.3}
+.k .row2{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px;opacity:.85}
+.k .tv{margin-top:8px;font:600 17px 'Inter Tight',sans-serif}
+.k.hl .tv{color:var(--onink)}
+@media(max-width:900px){.layers{grid-template-columns:minmax(0,1fr)}}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav" aria-label="Sections">
+  <div class="in">
+    <span class="brand"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iMTA3cHgiIGhlaWdodD0iMTA2cHgiIHZpZXdCb3g9IjAgMCAxMDcgMTA2IiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPgogICAgPHRpdGxlPkdyb3VwPC90aXRsZT4KICAgIDxnIGlkPSJQYWdlLTEiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPgogICAgICAgIDxnIGlkPSJHcm91cCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC45NTc0MDAsIDAuMzcwMTAwKSI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0xMDIuMTQ1LDAgTDMuMTU4LDAgQzEuNDE1LDAuMDAyIDAuMDAyLDEuNDE1IC03LjEwNTQyNzM2ZS0xNSwzLjE1OCBMLTcuMTA1NDI3MzZlLTE1LDEwMi4xNiBDLTcuMTA1NDI3MzZlLTE1LDEwMy45MDQgMS40MTQsMTA1LjMxNzAwMiAzLjE1OCwxMDUuMzE3MDAyIEwxMDIuMTQ1LDEwNS4zMTcwMDIgQzEwMy44ODcsMTA1LjMxOSAxMDUuMzAxLDEwMy45MDkgMTA1LjMwMzAzNCwxMDIuMTY3IEwxMDUuMzAzMDM0LDEwMi4xNiBMMTA1LjMwMzAzNCwzLjE3MyBDMTA1LjMxMSwxLjQyOSAxMDMuOTA0LDAuMDA4IDEwMi4xNiwwIEMxMDIuMTU1LDAgMTAyLjE1LDAgMTAyLjE0NSwwIiBpZD0iRmlsbC0xIiBmaWxsPSIjMDBDNjVFIj48L3BhdGg+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik01NC42Njg2LDIyLjI1MjIgQzU3Ljk1OTYsMTcuOTcyMiA2My4wNjc2LDE1LjQ4NjIgNjguNDY1NiwxNS41MzUyIEM3NC40NTA2LDE1LjU3MzIgNzkuMTc5NiwxOC4wNTQyIDgyLjAwMjYsMjIuMjUyMiBDODMuODgyNiwyNS4wNDkyIDg0LjkyMjYsMjguNjA0MiA4NC45MjI2LDMyLjcyMTIgTDg0LjkyMjYsMzUuMzIxMiBMNTcuNjY2NiwzNS4zMjEyIEM1OC4wMTk2LDQwLjk4NjIgNjIuMjU0Niw0NS42MTkyIDY4LjU0MzYsNDUuNjE5MiBDNzMuNzY2Niw0NS42MTkyIDc3LjA4NzYsNDIuNjg4MiA3OC4wNzY2LDM5LjgyMzIgTDg0LjAxOTYsNDEuNTMyMiBDODIuMTA2Niw0Ni43MTEyIDc3LjAyODYsNTEuMjEzMiA2OC41NTQ2LDUxLjIxMzIgQzU4LjE1MzYsNTEuMjEzMiA1MC45NjQ2LDQzLjUwNTIgNTAuOTY0NiwzMy40MTUyIEM1MC45MzQ2LDI5LjM5MjIgNTIuMjM3NiwyNS40NzIyIDU0LjY2ODYsMjIuMjY3MiBMNTQuNjY4NiwyMi4yNTIyIFogTTczLjU0MDYsMjIuMjY3MiBDNzEuOTk5NiwyMS40NjAyIDcwLjI4MjYsMjEuMDQ5MiA2OC41NDM2LDIxLjA3MTIgQzY2LjczMDYsMjEuMDQ1MiA2NC45Mzg2LDIxLjQ1NTIgNjMuMzE2NiwyMi4yNjcyIEM2MC4xNzM2LDIzLjg3OTIgNTguMjY0NiwyNi45MzYyIDU3Ljc0NDYsMzAuMjgwMiBMNzguNzE1NiwzMC4yODAyIEM3OC40NjI2LDI2LjkwNDIgNzYuNTEzNiwyMy44ODYyIDczLjU0MDYsMjIuMjY3MiBMNzMuNTQwNiwyMi4yNjcyIFoiIGlkPSJGaWxsLTMiIGZpbGw9IiNGRkZGRkYiPjwvcGF0aD4KICAgICAgICAgICAgPHBvbHlnb24gaWQ9IkZpbGwtNSIgZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSI0Ny41NTgzIDg4LjkzNDYgMTYuOTg0MyA4OC45MzQ2IDE2Ljk4NDMgNTQuOTgwNiA0Mi4wMTUzIDU0Ljk4MDYgNDQuMTU5MyA2MC4xODE2IDIyLjk4NDMgNjAuMTgxNiAyMi45ODQzIDY5LjIwNDYgMzUuNjc0MyA2OS4yMDQ2IDM1LjY3NDMgNzQuMTAwNiAyMi45NzczIDc0LjEwMDYgMjIuOTc3MyA4My43NTk2IDQ3LjU1ODMgODMuNzU5NiI+PC9wb2x5Z29uPgogICAgICAgICAgICA8cGF0aCBkPSJNMzYuMjY1LDUwLjM3MDMgTDE2Ljk4NSw1MC4zNzAzIEwxNi45ODUsMTYuNDAxMyBMMzUuODY0LDE2LjQwMTMgQzQxLjQ5NiwxNi40MDEzIDQ0LjgwNiwxOC43NzkzIDQ1Ljk1LDIyLjM4OTMgQzQ2LjI1OSwyMy4zODkzIDQ2LjQxMywyNC40MzAzIDQ2LjQwNywyNS40NzYzIEM0Ni40MDcsMjkuMTYyMyA0NC40OTcsMzEuMzQ2MyA0Mi4wOTQsMzIuNjA1MyBMNDIuMDk0LDMyLjY5MTMgQzQ0LjU0NiwzMy40NjQzIDQ3LjYzNiwzNS43MDAzIDQ3LjYzNiw0MC41NTIzIEM0Ny42MzYsNDYuNDg4MyA0My4xMjMsNTAuMzcwMyAzNi4yNjUsNTAuMzcwMyBNNDAuNTc0LDI2LjAwNDMgQzQwLjU3NCwyNC4zNDAzIDM5LjkzOSwyMy4xMTgzIDM4LjgwNiwyMi4zODYzIEMzNy44NTgsMjEuODI1MyAzNi43NjgsMjEuNTQ5MyAzNS42NjcsMjEuNTkxMyBMMjIuOTczLDIxLjU5MTMgTDIyLjk3MywzMC42MTQzMDY3IEwzNS42NjcsMzAuNjE0MzA2NyBDMzkuMDAzLDMwLjYxODMgNDAuNTc0LDI4LjgyNDMgNDAuNTc0LDI2LjAwNDMgTTM2LjAwOSwzNS41MTgzIEwyMi45NzMsMzUuNTE4MyBMMjIuOTczLDQ1LjE3NzMgTDM2LjIwNiw0NS4xNzczIEMzOS45OCw0NS4xNzczIDQxLjY0OCw0My4wNDQzIDQxLjY0OCw0MC4zNzMzIEM0MS42NDgsMzcuNzAyMyA0MC4wMjgsMzUuNTE4MyAzNi4wMDksMzUuNTE4MyIgaWQ9IkZpbGwtNyIgZmlsbD0iI0ZGRkZGRiI+PC9wYXRoPgogICAgICAgICAgICA8cG9seWdvbiBpZD0iRmlsbC05IiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjYzLjk3ODEgODguOTM0NiA0OS4yNjcxIDU0Ljk4MDYgNTYuMTkyMSA1NC45ODA2IDY4LjE0NjEgODIuMzE0NiA4MC4xMDExIDU0Ljk4MDYgODYuNjI4MSA1NC45ODA2IDcxLjk5ODEgODguOTM0NiI+PC9wb2x5Z29uPgogICAgICAgICAgICA8cG9seWdvbiBpZD0iRmlsbC0xMSIgZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSI4OC40OTY0IDg2LjU2ODIgODcuNTc4NCA4Ni41NjgyIDg3LjU3ODQgODguOTM0MiA4Ni45NDc0IDg4LjkzNDIgODYuOTQ3NCA4Ni41NTcyIDg2LjAxODQgODYuNTU3MiA4Ni4wMTg0IDg1Ljk2MjIgODguNDk2NCA4NS45NjIyIj48L3BvbHlnb24+CiAgICAgICAgICAgIDxwb2x5Z29uIGlkPSJGaWxsLTEzIiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjkxLjk2MjQgODguOTM0NiA5MS4zMTk0IDg4LjkzNDYgOTEuMzE5NCA4Ny4yNzM2IDkwLjYyMTQgODguOTM0NiA5MC4xODM0IDg4LjkzNDYgODkuNDg0NCA4Ny4yNzM2IDg5LjQ4NDQgODguOTM0NiA4OC44NTM0IDg4LjkzNDYgODguODUzNCA4NS45NjI2IDg5LjUyOTQgODUuOTYyNiA5MC40MDU0IDg4LjAzMTYgOTEuMjc1NCA4NS45NjI2IDkxLjk2MjQgODUuOTYyNiI+PC9wb2x5Z29uPgogICAgICAgICAgICA8cGF0aCBkPSJNODguOTkwNSw1MC4zNzAzIEM4Ny4zNDk1LDUwLjM3MDMgODYuMDE4NSw0OS4wMzkzIDg2LjAxODUsNDcuMzk4MyBDODYuMDE4NSw0NS43NTczIDg3LjM0OTUsNDQuNDI2MyA4OC45OTA1LDQ0LjQyNjMgQzkwLjYzMTUsNDQuNDI2MyA5MS45NjI1LDQ1Ljc1NzMgOTEuOTYyNSw0Ny4zOTgzIEM5MS45NjI1LDQ5LjAzOTMgOTAuNjMxNSw1MC4zNzAzIDg4Ljk5MDUsNTAuMzcwMyIgaWQ9IkZpbGwtMTUiIGZpbGw9IiNGRkZGRkYiPjwvcGF0aD4KICAgICAgICA8L2c+CiAgICA8L2c+Cjwvc3ZnPg==" alt="Be.EV">HubSpot automation</span>
+    <button class="mbtn" id="mbtn" aria-expanded="false" aria-controls="toc"><span id="mlabel">Overview</span> <span aria-hidden="true">▾</span></button>
+    <ul id="toc">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#objectives">Objectives</a></li>
+      <li><a href="#scope">Scope</a></li>
+      <li><a href="#plan">Phased plan</a></li>
+      <li><a href="#data-layer">Data layer</a></li>
+      <li><a href="#success">Success criteria</a></li>
+      <li><a href="#scorecard">KPI scoreboard</a></li>
+      <li><a href="#roles">Roles &amp; Responsibilities</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="overview">
+  <div class="wrap">
+    <h1>HubSpot campaign automation: implementation plan and success criteria</h1>
+    <p class="lead">Six weeks to build and eight to observe, about 14 weeks in total, with a decision gate at the end of each phase. The full churn read follows at around week 18.</p>
+    <div class="rib" aria-label="Engagement timeline, weeks 1 to 18">
+      <div class="rtrack" id="rtrack"></div>
+      <div class="wks" id="rwks"></div>
+    </div>
+    <div class="glist">
+      <div><b>Gate 1 · week 2</b>Retire list and frequency cap signed off; data-layer route decided</div>
+      <div><b>Gate 2 · week 4</b>95% of active drivers classified; thresholds confirmed</div>
+      <div><b>Gate 3 · week 6</b>Copy and incentives approved; pilots go live</div>
+      <div><b>Gate 4 · week 14</b>First outcome read-out: scale, adjust or stop</div>
+    </div>
+    <p class="meta">Proposal for Richard Sephton and Peter Lawrence · Louis Halilovic · 1 December 2026</p>
+  </div>
+</header>
+
+<section class="band" id="objectives">
+  <div class="wrap">
+    <h2>Four Objectives</h2>
+    <div style="height:24px"></div>
+    <div class="obj" id="objs"></div>
+  </div>
+</section>
+
+<section class="band alt" id="scope">
+  <div class="wrap">
+    <h2>Ten journeys mapped onto the driver lifecycle</h2>
+    <p class="lead">The aim is to make HubSpot more automated and personalised: behaviour-based segmentation and automated journeys, running on a cleaned-up campaign estate.</p>
+    <div class="life" id="life"></div>
+    <div class="leg"><span><i></i>Pilot journey, live in weeks 4–6</span><span><i class="s"></i>Scale journey, weeks 7–14</span></div>
+  </div>
+</section>
+
+<section class="band" id="plan">
+  <div class="wrap">
+    <h2>Phased Plan</h2>
+    <p class="lead">This is an approximate plan of a creative process. Week 1 is the agreed start date. Early results show from week 6, while the later journeys are still being built.</p>
+    <div class="scroll"><div class="gantt" id="gantt"></div></div>
+    <div class="ph4" id="ph4"></div>
+    <p class="note">The churn measures need a 90-day window, so the full read on the pilot cohort lands around week 18. Gate 4 judges the leading indicators and the 30- and 60-day returns.</p>
+  </div>
+</section>
+
+<section class="band alt" id="data-layer">
+  <div class="wrap">
+    <h2>HubSpot Data Layer</h2>
+    <div style="height:24px"></div>
+    <figure>
+      <div class="scroll"><div class="diag">
+<svg viewBox="0 0 1000 380" role="img" aria-label="Data flow: Fuuse sessions go through a nightly calculation step into derived contact fields in HubSpot; competitor data feeds a Site object; workflows use both and send email now and in-app push from H1 2027.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
+  </defs>
+  <g font-family="Inter,sans-serif" font-size="13" fill="currentColor">
+    <rect x="470" y="22" width="512" height="346" rx="14" fill="var(--steel2)" stroke="var(--line)"/>
+    <text x="490" y="48" font-weight="700" font-size="15">HubSpot</text>
+    <rect x="20" y="62" width="170" height="80" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="36" y="95" font-weight="600" font-size="15">Fuuse sessions</text>
+    <text x="36" y="118" fill="var(--mute)">kWh · site · time</text>
+    <rect x="20" y="272" width="170" height="80" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="36" y="305" font-weight="600" font-size="15">Competitor data</text>
+    <text x="36" y="328" fill="var(--mute)">site utilisation</text>
+    <rect x="252" y="62" width="180" height="80" rx="8" fill="var(--bg)" stroke="var(--acc)" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="268" y="95" font-weight="600" font-size="15">Calculation step</text>
+    <text x="268" y="118" fill="var(--mute)">nightly job</text>
+    <text x="252" y="170" fill="var(--red)" font-weight="600">Route decided at Gate 1:</text>
+    <text x="252" y="190" fill="var(--mute)">native HubSpot where it can,</text>
+    <text x="252" y="208" fill="var(--mute)">this step where it can't</text>
+    <rect x="492" y="64" width="210" height="196" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="508" y="90" font-weight="600" font-size="15">Contact fields</text>
+    <text x="508" y="116">Primary site</text>
+    <text x="508" y="138">Weekday share</text>
+    <text x="508" y="160">Usage profile</text>
+    <text x="508" y="182">Lifecycle stage</text>
+    <text x="508" y="204">Churn risk</text>
+    <text x="508" y="226">Failed-charge flag</text>
+    <text x="508" y="248">Sessions in last 90 days</text>
+    <rect x="492" y="284" width="210" height="66" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="508" y="310" font-weight="600" font-size="15">Site object</text>
+    <text x="508" y="332" fill="var(--mute)">competition level · tier</text>
+    <rect x="756" y="64" width="208" height="120" rx="8" fill="var(--ink)" stroke="var(--ink)"/>
+    <text x="772" y="92" font-weight="600" font-size="15" fill="var(--inv)">Workflows</text>
+    <text x="772" y="118" fill="var(--inv)">Journeys 1–10</text>
+    <text x="772" y="140" fill="var(--inv)">Frequency cap</text>
+    <text x="772" y="162" fill="var(--inv)">Holdout split</text>
+    <rect x="756" y="222" width="208" height="56" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="772" y="246" font-weight="600" font-size="15">Email</text>
+    <text x="772" y="266" fill="var(--mute)">from go-live</text>
+    <rect x="756" y="294" width="208" height="56" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="772" y="318" font-weight="600" font-size="15">In-app push</text>
+    <text x="772" y="338" fill="var(--mute)">next phase, H1 2027</text>
+    <line x1="190" y1="102" x2="250" y2="102" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+    <line x1="432" y1="102" x2="490" y2="102" stroke="var(--acc)" stroke-width="2" marker-end="url(#ahr)"/>
+    <text x="440" y="90" font-size="12" fill="var(--red)">writes</text>
+    <path d="M190 312H490" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+    <text x="300" y="302" font-size="12" fill="var(--mute)">quarterly import</text>
+    <line x1="597" y1="284" x2="597" y2="262" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="606" y="277" font-size="12" fill="var(--mute)">joins on primary site</text>
+    <line x1="702" y1="124" x2="754" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="708" y="114" font-size="12" fill="var(--mute)">enrols</text>
+    <line x1="860" y1="184" x2="860" y2="220" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+    <text x="868" y="207" font-size="12" fill="var(--mute)">sends</text>
+  </g>
+</svg>
+      </div></div>
+      <figcaption>The calculation step is drawn dashed because Gate 1 decides whether it's needed for each field. Either way, the fields live in HubSpot and HubSpot runs every journey.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<section class="band" id="success">
+  <div class="wrap">
+    <h2>Success Criteria</h2>
+    <p class="lead">Every monetary incentive is measured against a holdout group of drivers, or directly compared to 2026 data. Those are the two ways to show a discount or campaign changed behaviour.</p>
+    <div class="legm"><span class="tag">Compared with 2026 data</span><span class="tag ho">Compared with a holdout group</span><span class="tag pl">Checked against the plan</span></div>
+    <div class="tiles" id="tiles"></div>
+    <p class="note">Network-wide utilisation is tracked but is not a headline criterion. Fourteen weeks is too short to credit a network-wide change in sessions to the campaigns. It is about the small observations of what works and what doesn't.</p>
+  </div>
+</section>
+
+<section class="band alt" id="scorecard">
+  <div class="wrap">
+    <h2>KPI Scoreboard</h2>
+    <p class="lead">Three layers: build, leading and outcome. The six success criteria are shown in black. Most are compared directly with 2026 session and CRM data; incentives are compared with a holdout group.</p>
+    <div class="layers" id="layers"></div>
+  </div>
+</section>
+
+<section class="band" id="roles">
+  <div class="wrap">
+    <h2>Roles &amp; Responsibilities</h2>
+    <div style="height:24px"></div>
+    <div class="split">
+      <div class="side me">
+        <h3>Louis builds</h3>
+        <p class="sub">Louis Halilovic</p>
+        <ul>
+          <li>Campaign audit</li>
+          <li>Data logic and properties</li>
+          <li>Classification rules and cohorts</li>
+          <li>Journey build</li>
+          <li>Holdout design and QA</li>
+          <li>Monthly scorecard</li>
+          <li>Documentation and handover</li>
+        </ul>
+      </div>
+      <div class="xch" aria-label="Hand-offs between Louis and Be.EV">
+        <div class="r">Journey brief →</div>
+        <div class="l">← Copy within 5 working days</div>
+        <div class="r">Test send →</div>
+        <div class="l">← Approval of the send</div>
+        <div class="r">Gate evidence →</div>
+        <div class="l">← Gate sign-off</div>
+      </div>
+      <div class="side be">
+        <h3>Be.EV supplies</h3>
+        <p class="sub">Copy, tone of voice, incentives, approvals</p>
+        <div class="people">
+          <div><b>Peter Lawrence</b>Owns copy and tone of voice, incentive levels, profile thresholds, approval of sends and Gates 1–3. Needs a one-hour weekly check-in, and copy within five working days of each journey brief.</div>
+          <div><b>Richard Sephton</b>Owns the incentive budget and the Gate 4 decision on scaling and next phase. Needs 30 minutes at Gates 3 and 4.</div>
+        </div>
+      </div>
+    </div>
+    <p class="access"><b>Access needed in week 1:</b> HubSpot super-admin rights, the Fuuse sync documentation and the latest competitor utilisation data for the site tiers.</p>
+  </div>
+</section>
+
+<footer><div class="wrap">Prepared by Louis Halilovic for Be.EV · 1 December 2026</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* hero ribbon (18-week scale) */
+const TOT=18,pc=w=>(w/TOT*100)+'%';
+const segs=[[0,2,'Audit','weeks 1–2','build'],[2,4,'Data layer','weeks 2–4','build'],[4,6,'Pilots','weeks 4–6','build'],[6,14,'Observe and scale','weeks 7–14','obs'],[14,18,'90-day read','to week 18','read']];
+$('rtrack').innerHTML=segs.map(s=>`<div class="seg ${s[4]}" style="left:${pc(s[0])};width:${pc(s[1]-s[0])}"><b>${esc(s[2])}</b><span>${esc(s[3])}</span></div>`).join('');
+const gates=[2,4,6,14];
+document.querySelector('.rib').insertAdjacentHTML('beforeend',gates.map((g,i)=>`<div class="gate" style="left:${pc(g)};top:30px"><em>G${i+1}</em><i></i></div>`).join(''));
+$('rwks').innerHTML=[1,2,4,6,8,10,12,14,16,18].map(w=>`<span style="left:${pc(w-.5)}">${w===1?'Week 1':w}</span>`).join('');
+
+/* objectives */
+const OBJ=[
+ ['Lift utilisation through behaviour-based targeting',['Every driver classified by lifecycle stage, usage profile (local, commuter, weekender, fleet) and primary site.','Offers follow the site\'s competition level: push at contested sites and sites with spare capacity, hold back where Be.EV has no rival nearby.','Measured network-wide, because a site-level discount mostly moves demand between sites.'],'Site utilisation'],
+ ['Cut early-life churn, starting with recovery after a failed charge',['A failed session (below the kWh threshold, via the Fuuse sync) triggers a recovery message within 24 hours.','An apology and the nearest working sites; a credit for new drivers only.','A structured first-90-days onboarding journey replaces today\'s blanket issue policy.'],'Churn after a failed charge · Drivers at risk'],
+ ['Make discounts earn their cost',['Incentive levels set by lifecycle stage and site competition level, not one size fits all.','Every monetary incentive runs against a holdout group; campaigns that do not pay back are retired.','The birthday gift stays as a once-a-year gesture, with cash value only where it changes behaviour.'],'Discount return'],
+ ['Cap how often each driver is messaged',['A frequency cap per driver across all campaigns.','Send timing follows the usage profile, for example Friday for weekenders.','Overlapping legacy campaigns merged or retired in the week 1–2 audit.'],'Messages per driver']
+];
+$('objs').innerHTML=OBJ.map((o,i)=>`<article class="card"><span class="n">${i+1}</span><h3>${esc(o[0])}</h3><ul>${o[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="kp">Measured by <b>${esc(o[2])}</b></p></article>`).join('');
+
+/* lifecycle map */
+const ST=[
+ ['First charge','any driver, any stage',[[2,'Failed-charge recovery','Credit for new drivers, nearest working sites for established drivers',1]]],
+ ['Onboarding','sessions 1–3 within 90 days',[[1,'New-driver onboarding','First three sessions within 90 days',1]]],
+ ['Established','4+ sessions',[[3,'Established milestone','The fourth session marks the shift to regular use',1],[10,'Established-driver recognition','Birthday gift as a non-cash gesture; cash only where it re-activates',0]]],
+ ['At risk','gap longer than usual',[[4,'At-risk check-in','Triggered by a gap longer than the driver\'s usual pattern',1]]],
+ ['Lapsed','no recent charge',[[5,'Lapsed win-back','The only stage where larger incentives are tested',0]]]
+];
+const CR=[[6,'Profile-timed offers','Send timing by usage profile, such as Friday for weekenders'],[7,'Site-tier promotion','Steering drivers towards sites with spare capacity'],[8,'Partner-link nudge','For example the Tesco Clubcard, only to drivers who have not linked'],[9,'Fleet drivers','A separate cadence for rideshare and fleet users']];
+const jc=(j,p)=>`<div class="j${p?' p':''}"><b><i>${j[0]}</i>${esc(j[1])}</b><p>${esc(j[2])}</p></div>`;
+$('life').innerHTML=ST.map(s=>`<div class="col"><div class="stg"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>${s[2].map(j=>jc(j,j[3])).join('')}</div>`).join('')+`<div class="cross"><h3>Across every stage</h3>${CR.map(j=>jc(j,0)).join('')}</div>`;
+
+/* gantt */
+const GR=[
+ ['Audit and clean-up','Campaign inventory, overlap map, retire list',[[0,2,'']]],
+ ['Data layer and properties','Fuuse sync, Site object, classification, backfill',[[1,4,'']]],
+ ['Pilot journeys 1–4','Each with a holdout group',[[3,6,'r']]],
+ ['Journeys 5–10','Discount ladder, campaign retirement',[[6,14,'o']]],
+ ['Monthly KPI scorecard','First results from week 6',[],[6,10,14]],
+ ['Full 90-day churn read','Pilot cohort',[[14,18,'h']]]
+];
+const wkHd=Array.from({length:18},(_,i)=>`<span class="${i>13?'o':''}">${i+1}</span>`).join('');
+$('gantt').innerHTML=`<div class="gl"><div class="hd"></div>${GR.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div>
+<div class="gt"><div class="hd">${wkHd}</div>${GR.map(r=>`<div class="row">${r[2].map(b=>`<div class="bar ${b[2]}" style="left:${pc(b[0])};width:${pc(b[1]-b[0])}"></div>`).join('')}${(r[3]||[]).map(d=>`<span class="dot" style="left:${pc(d)}"></span>`).join('')}</div>`).join('')}
+${gates.map((g,i)=>`<div class="gline" style="left:${pc(g)}"><i></i><em>G${i+1}</em></div>`).join('')}</div>`;
+
+const PH=[
+ ['Audit and clean-up','Weeks 1–2',['Inventory of all live campaigns and workflows','Overlap map and keep/merge/retire list','Frequency cap rule','Check of the Fuuse sync'],'Gate 1','Peter signs off the retire list and the frequency cap. The data-layer route is decided: native HubSpot, or a second layer, an added calculation step.'],
+ ['Data layer and properties','Weeks 2–4',['Failed-session flag (kWh threshold)','Site object with competition level and activation tier','Driver properties and classification rules','Backfill from 2025/26 session data, QA'],'Gate 2','At least 95% of active drivers are classified, a spot-check of 50 drivers matches the session data, and Be.EV confirms the profile thresholds.'],
+ ['Pilot journeys','Weeks 4–6',['Journeys 1–4: onboarding, failed-charge recovery, established milestone, at-risk check-in','Each with a holdout group'],'Gate 3','Be.EV approves copy and incentive levels and test sends pass QA. Pilots go live.'],
+ ['Observe and scale','Weeks 7–14',['Journeys 5–10','Discount ladder by site tier','Retirement of replaced campaigns','Monthly KPI scorecard'],'Gate 4 (week 14)','First outcome read-out. Be.EV decides whether to scale, adjust or stop, and whether to hand over or extend into the in-app push phase.']
+];
+$('ph4').innerHTML=PH.map(p=>`<article class="phc"><h3>${esc(p[0])}</h3><span class="w">${esc(p[1])}</span><ul>${p[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="gt2"><b>${esc(p[3])}:</b> ${esc(p[4])}</p></article>`).join('');
+
+/* success tiles */
+const TAG={y:['tag','vs 2026 data'],h:['tag ho','vs holdout'],p:['tag pl','vs plan']};
+const SC=[
+ ['Delivery on plan','p','95% by week 4','Pilots live by week 6','Gates 1–3 met; active drivers classified','Project plan','Sign-off at each gate; classification spot-checked against session data'],
+ ['Churn after a failed charge','y','Below 45%','','New drivers who do not return after a failed charge','2026 data','Monthly new-driver cohorts in the recovery journey, against the 2026 rate'],
+ ['Drivers at risk','y','Fewer than 2026','Baseline first','Regular drivers who move into the at-risk stage each month','2026 data','Monthly count per 1,000 active drivers, against the same months in 2026, to adjust for network growth'],
+ ['Site utilisation','y','Baseline first','','Sessions per charger at targeted sites','2026 data, same sites','Change against the same months in 2026, net of the change at untargeted sites'],
+ ['Discount return','h','At least 1.0×','','Extra revenue from drivers who got the incentive ÷ discount cost','Holdout group (for some campaigns)','Revenue of the incentive group minus the holdout, per campaign, divided by discount cost'],
+ ['Messages per driver','y','At most 4','No rise in unsubscribes','Marketing sends per driver per month','2026 data','Median sends per driver against the 2026 average, with unsubscribe rate alongside']
+];
+$('tiles').innerHTML=SC.map(s=>`<article class="tile"><div class="top"><h3>${esc(s[0])}</h3><span class="${TAG[s[1]][0]}">${TAG[s[1]][1]}</span></div><div class="tg">${esc(s[2])}</div>${s[3]?`<p class="ts">${esc(s[3])}</p>`:''}<dl><div><dt>Definition</dt><dd>${esc(s[4])}</dd></div><div><dt>Baseline</dt><dd>${esc(s[5])}</dd></div><div><dt>How success is shown</dt><dd>${esc(s[6])}</dd></div></dl></article>`).join('');
+
+/* scorecard */
+const KP=[
+ ['Build','checks the setup',[[1,'Delivery on plan','HubSpot','Project plan','95% classified by week 4'],[0,'Campaigns retired or merged','HubSpot','Estate before audit','Set at Gate 1'],[0,'Failed charge flagged in HubSpot','Fuuse sync','—','Within 24 hours']]],
+ ['Leading','shows within weeks',[[1,'Messages per driver per month','HubSpot','2026 data','At most 4'],[0,'Unsubscribe rate','HubSpot','2026 data','No rise'],[0,'New drivers reaching 4+ sessions in 90 days','Fuuse','2026 data','+3–5 points']]],
+ ['Outcome','confirms impact over 60–90 days',[[1,'Churn after a failed charge','Fuuse + HubSpot','2026 data (54%)','Below 45%'],[1,'Drivers at risk per month','Fuuse + HubSpot','2026 data','Baseline first'],[1,'Sessions per charger at targeted sites','Fuuse + Site object','2026 data, same sites','Baseline first'],[0,'First-time drivers with no second session in 90 days','Fuuse','2026 data (about 50%)','5 points lower'],[1,'Discount return','Fuuse + HubSpot','Holdout group','At least 1.0×']]]
+];
+$('layers').innerHTML=KP.map(l=>`<div class="layer"><h3>${esc(l[0])}<span>${esc(l[1])}</span></h3>${l[2].map(k=>`<div class="k${k[0]?' hl':''}"><b>${k[0]?'★ ':''}${esc(k[1])}</b><div class="row2"><span>Source: ${esc(k[2])}</span><span>Compared with: ${esc(k[3])}</span></div><div class="tv">${esc(k[4])}</div></div>`).join('')}</div>`).join('');
+
+/* navigation */
+const nav=$('nav'),mbtn=$('mbtn'),links=[...document.querySelectorAll('#toc a')];
+mbtn.addEventListener('click',()=>{const o=nav.classList.toggle('open');mbtn.setAttribute('aria-expanded',o)});
+links.forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');mbtn.setAttribute('aria-expanded','false')}));
+const setOn=id=>{links.forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on)$('mlabel').textContent=a.textContent})};
+const secObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setOn(e.target.id)})},{rootMargin:'-40% 0px -55% 0px'});
+['overview','objectives','scope','plan','data-layer','success','scorecard','roles'].forEach(id=>secObs.observe($(id)));
+setOn('overview');
+
+}
+</script>
+</body>
+</html>
